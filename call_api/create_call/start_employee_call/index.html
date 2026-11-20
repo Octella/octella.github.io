@@ -210,6 +210,13 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#example-request-with-a-number-selected-from-a-group" class="md-nav__link">
+    Example request with a number selected from a group
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#example-response" class="md-nav__link">
     Example response
   </a>
@@ -347,7 +354,7 @@
         </tr>
         <tr><td colspan="2">virtual_phone_number</td>
             <td>string</td>
-            <td>yes</td>
+            <td>no</td>
             <td></td>
             <td>
                 <p>Virtual number rented by the client. The number format must comply with the international
@@ -357,6 +364,17 @@
                     <code>true</code>.
                     Virtual numbers can be obtained using the DATA API method - Getting a list of virtual numbers.
                 </p>
+                <p>Not required if <code>virtual_number_group</code> is passed.</p>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">virtual_number_group</td>
+            <td>number</td>
+            <td>no</td>
+            <td></td>
+            <td>
+                <p>The virtual number group to select the caller number from. Pass the group number without the <code>g</code> prefix (for the group <code>g6</code>, pass <code>6</code>), not the group <code>id</code>.</p>
+                <p>Works with any <code>virtual_phone_usage_rule</code> except <code>fixed</code>: with <code>fixed</code>, the number from <code>virtual_phone_number</code> is used. The group must be available to the employee from <code>employee.id</code>, otherwise the method returns the error <code>virtual_phone_number_not_found</code>.</p>
             </td>
         </tr>
         <tr>
@@ -366,7 +384,7 @@
             <td></td>
             <td>
                 <p>
-                    Rules for using a virtual number. Allows you to dynamically change the virtual number when calling. If a suitable number satisfying the selected rule is not found, the number specified in the <code>virtual_phone_number</code> parameter will be used.
+                    Rules for using a virtual number. Allows you to dynamically change the virtual number when calling. With any rule except <code>fixed</code>, the number is selected from the group in <code>virtual_number_group</code> or, without a group, from the account numbers: a number from the subscriber's region first, otherwise another number according to the number rotation settings of the account. The number from <code>virtual_phone_number</code> is not used as a fallback.
                     Valid parameter values:
                 </p>
                 <ul>
@@ -587,6 +605,24 @@
   }
 }
 </code></pre>
+<h4 id="example-request-with-a-number-selected-from-a-group">Example request with a number selected from a group</h4>
+<pre><code class="language-json">{
+  "jsonrpc": "2.0",
+  "method": "start.employee_call",
+  "id": "req2",
+  "params": {
+    "access_token": "2fRN4g217ca0b4224a67988aff3e584f91964a692045415f36fa66146f5a3c1ae1f6093d",
+    "first_call": "employee",
+    "virtual_number_group": 6,
+    "virtual_phone_usage_rule": "regional_random",
+    "contact": "37120000000",
+    "employee": {
+      "id": 25,
+      "phone_number": "37120000001"
+    }
+  }
+}
+</code></pre>
 <h4 id="example-response">Example response</h4>
 <pre><code class="language-json">{
   "jsonrpc": "2.0",
@@ -625,7 +661,7 @@
 <td>Virtual phone number {<code>virtual_phone_number</code>} not found. It is not your virtual phone number.</td>
 <td>-32007</td>
 <td><code>virtual_phone_number_not_found</code></td>
-<td>If you use a virtual number that does not belong to the client</td>
+<td>If you use a virtual number that does not belong to the client, or no number is found by the selected <code>virtual_phone_usage_rule</code> (for example, the group from <code>virtual_number_group</code> is not available to the employee)</td>
 </tr>
 <tr>
 <td>Employee with id {<code>employee_id</code>} not found. It is not your employee.</td>

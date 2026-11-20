@@ -349,8 +349,7 @@
             <td></td>
             <td>
                 <p>
-                    Rules for using a virtual number. Allows you to dynamically change the virtual number when calling. If a suitable number
-                    satisfying the selected rule is not found, the number specified in the <code>virtual_phone_number</code> parameter will be used.
+                    Rules for using a virtual number. Allows you to dynamically change the virtual number when calling. With any rule other than <code>fixed</code>, a number from the subscriber's region is selected first; if the account has no such number, another number of the account is selected according to the number rotation settings of the account. The number from <code>virtual_phone_number</code> is not used as a fallback.
                     Valid parameter values:
                 </p>
                 <ul>
