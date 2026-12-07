@@ -217,6 +217,13 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#example-request-without-virtual_phone_number" class="md-nav__link">
+    Example request without virtual_phone_number
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#example-response" class="md-nav__link">
     Example response
   </a>
@@ -364,7 +371,7 @@
                     <code>true</code>.
                     Virtual numbers can be obtained using the DATA API method - Getting a list of virtual numbers.
                 </p>
-                <p>Not required if <code>virtual_number_group</code> is passed.</p>
+                <p>Required unless <code>virtual_number_group</code> is passed or <code>use_employee_line_number</code> is <code>true</code>. If <code>use_employee_line_number</code> is <code>true</code>, the number of the employee's line takes priority, and this number is used only if the employee has no line with a virtual number that is ready for a call.</p>
             </td>
         </tr>
         <tr>
@@ -375,6 +382,20 @@
             <td>
                 <p>The virtual number group to select the caller number from. Pass the group number without the <code>g</code> prefix (for the group <code>g6</code>, pass <code>6</code>), not the group <code>id</code>.</p>
                 <p>Works with any <code>virtual_phone_usage_rule</code> except <code>fixed</code>: with <code>fixed</code>, the number from <code>virtual_phone_number</code> is used. The group must be available to the employee from <code>employee.id</code>, otherwise the method returns the error <code>virtual_phone_number_not_found</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">use_employee_line_number</td>
+            <td>boolean</td>
+            <td>no</td>
+            <td>true, false</td>
+            <td>
+                <p>The default value is <code>false</code>.</p>
+                <p>If <code>true</code>, the virtual PBX selects the caller number itself: it takes the virtual number of the first ready line of the employee passed in <code>employee</code>. The <code>virtual_phone_number</code> parameter may then be omitted.</p>
+                <blockquote>Important: the number of the employee's line takes priority over an explicitly passed <code>virtual_phone_number</code>. The passed number is used only if the employee has no line with a virtual number that is ready for a call. If it is not passed either, the method returns the error <code>virtual_phone_number_not_found</code>. To call from a specific number, pass <code>virtual_phone_number</code> without <code>use_employee_line_number</code>.</blockquote>
+                <p>Employee lines are the employee's SIP lines and mobile numbers with the FMC service from the employee settings. SIP lines are checked first, then FMC lines; within each group, lines are checked in order of priority. A line is ready for a call if it is enabled and available by its own schedule, and the employee is available for calls by schedule and status. A SIP line must also be registered, and an FMC line must be connected. The virtual number of a line is taken from the line settings.</p>
+                <p>The <code>virtual_phone_usage_rule</code> parameter applies to the line number in the same way as to a passed number. With the default value <code>fixed</code>, the call goes out from the line number.</p>
+                <blockquote>If the employee is unavailable by schedule or status, they have no ready lines. To keep the call from failing in this case, pass <code>virtual_phone_number</code> as a fallback number.</blockquote>                <p>Ignored if <code>virtual_number_group</code> is passed.</p>
             </td>
         </tr>
         <tr>
@@ -623,6 +644,24 @@
   }
 }
 </code></pre>
+<h4 id="example-request-without-virtual_phone_number">Example request without virtual_phone_number</h4>
+<pre><code class="language-json">{
+  "jsonrpc": "2.0",
+  "method": "start.employee_call",
+  "id": "req3",
+  "params": {
+    "access_token": "2fRN4g217ca0b4224a67988aff3e584f91964a692045415f36fa66146f5a3c1ae1f6093d",
+    "first_call": "employee",
+    "switch_at_once": true,
+    "use_employee_line_number": true,
+    "direction": "out",
+    "contact": "79260000000",
+    "employee": {
+      "id": 25
+    }
+  }
+}
+</code></pre>
 <h4 id="example-response">Example response</h4>
 <pre><code class="language-json">{
   "jsonrpc": "2.0",
@@ -662,6 +701,12 @@
 <td>-32007</td>
 <td><code>virtual_phone_number_not_found</code></td>
 <td>If you use a virtual number that does not belong to the client, or no number is found by the selected <code>virtual_phone_usage_rule</code> (for example, the group from <code>virtual_number_group</code> is not available to the employee)</td>
+</tr>
+<tr>
+<td>no virtual phone number found for employee</td>
+<td>-32007</td>
+<td><code>virtual_phone_number_not_found</code></td>
+<td><code>use_employee_line_number</code> is <code>true</code>, the employee has no line with a virtual number that is ready for a call, and <code>virtual_phone_number</code> is not passed</td>
 </tr>
 <tr>
 <td>Employee with id {<code>employee_id</code>} not found. It is not your employee.</td>
