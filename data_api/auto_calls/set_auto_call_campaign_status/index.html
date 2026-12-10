@@ -530,6 +530,13 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#status-changes" class="md-nav__link">
+    Status changes
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#json-request-structure" class="md-nav__link">
     JSON request structure
   </a>
@@ -619,6 +626,41 @@ Updates the status of an outbound calling campaign
 </tr>
 </tbody>
 </table>
+<h3 id="status-changes">Status changes</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Current status</th>
+<th style="text-align: left;">Allowed next statuses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">planned</td>
+<td style="text-align: left;">{in_process,cancelled}</td>
+</tr>
+<tr>
+<td style="text-align: left;">in_process</td>
+<td style="text-align: left;">{completed,paused,cancelled}</td>
+</tr>
+<tr>
+<td style="text-align: left;">paused</td>
+<td style="text-align: left;">{in_process,completed,cancelled}</td>
+</tr>
+<tr>
+<td style="text-align: left;">cancelled</td>
+<td style="text-align: left;">{}</td>
+</tr>
+<tr>
+<td style="text-align: left;">completed</td>
+<td style="text-align: left;">{}</td>
+</tr>
+<tr>
+<td style="text-align: left;">draft</td>
+<td style="text-align: left;">{planned,in_process,cancelled}</td>
+</tr>
+</tbody>
+</table>
 <h3 id="json-request-structure">JSON request structure</h3>
 <pre><code class="language-json">{
   &quot;jsonrpc&quot;: &quot;2.0&quot;,
@@ -636,12 +678,37 @@ Updates the status of an outbound calling campaign
   &quot;jsonrpc&quot;: &quot;2.0&quot;,
   &quot;id&quot;: &quot;number&quot;,
   &quot;result&quot;: {
-    &quot;success&quot;: true
+    &quot;data&quot;: {},
+    &quot;metadata&quot;: &quot;object&quot;
   }
 }
 </code></pre>
 <h3 id="list-of-returned-errors">List of returned errors</h3>
-<p>See the section <a href="../..#_changeErrors">"List of errors for methods with the verb set"</a></p>
+<table>
+<thead>
+<tr>
+<th>Error text</th>
+<th>Code</th>
+<th>Mnemonic</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity not found</td>
+<td>-32602</td>
+<td><code>entity_not_found</code></td>
+<td>The campaign <code>id</code> does not exist</td>
+</tr>
+<tr>
+<td>Invalid parameter value</td>
+<td>-32602</td>
+<td><code>invalid_parameter_value</code></td>
+<td>The campaign cannot move to the status <code>status</code> from its current status, the same status included (see "Status changes"); <code>detailed_message</code> names both statuses</td>
+</tr>
+</tbody>
+</table>
+<p>See also the section <a href="../..#_changeErrors">"List of errors for methods with the verb set"</a></p>
                 
                   
                 

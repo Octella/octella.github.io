@@ -537,6 +537,13 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    Rules
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#json-response-structure" class="md-nav__link">
     JSON response structure
   </a>
@@ -619,9 +626,9 @@ Adds numbers to an outbound calling campaign
 </tr>
 <tr>
 <td style="text-align: left;"><code>phone_numbers</code></td>
-<td style="text-align: left;">array of string</td>
+<td style="text-align: left;">array of numas</td>
 <td style="text-align: center;">yes</td>
-<td style="text-align: left;">List of subscriber numbers</td>
+<td style="text-align: left;">List of subscriber numbers, each as an object <code>{"numa": "&lt;number&gt;"}</code>, at most 50 000 numbers</td>
 </tr>
 </tbody>
 </table>
@@ -634,21 +641,68 @@ Adds numbers to an outbound calling campaign
     &quot;access_token&quot;: &quot;string&quot;,
     &quot;user_id&quot;: &quot;number&quot;,
     &quot;campaign_id&quot;: &quot;number&quot;,
-    &quot;phone_numbers&quot;: [&quot;string&quot;]
+    &quot;phone_numbers&quot;: [
+            {&quot;numa&quot;:&quot;string&quot;}
+        ]
   }
 }
 </code></pre>
+<h3 id="rules">Rules</h3>
+<ul>
+<li>Numbers can be added only to an outbound calling campaign in the status <code>planned</code>, <code>in_process</code> or <code>paused</code>. Numbers of a planned campaign are called after it starts.</li>
+<li>One request takes at most 50 000 numbers. Pass a longer list in several requests.</li>
+<li>A number is brought to the international format: <code>+7 (900) 000-10-03</code> becomes <code>79000001003</code>.</li>
+<li>A number that is already in the campaign is not added again, and the request succeeds.</li>
+<li>If at least one number fails the check, no number of the request is added, and the error lists the numbers that failed.</li>
+</ul>
 <h3 id="json-response-structure">JSON response structure</h3>
 <pre><code class="language-json">{
-  &quot;jsonrpc&quot;: &quot;2.0&quot;,
-  &quot;id&quot;: &quot;number&quot;,
-  &quot;result&quot;: {
-    &quot;success&quot;: true
-  }
+    &quot;jsonrpc&quot;: &quot;2.0&quot;,
+    &quot;id&quot;: &quot;number&quot;,
+    &quot;result&quot;: {
+        &quot;data&quot;: {},
+        &quot;metadata&quot;: &quot;object&quot;
+    }
 }
 </code></pre>
 <h3 id="list-of-returned-errors">List of returned errors</h3>
-<p>See the section <a href="../..#_changeErrors">"List of errors for methods with the verb create"</a></p>
+<table>
+<thead>
+<tr>
+<th>Error text</th>
+<th>Code</th>
+<th>Mnemonic</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity not found</td>
+<td>-32602</td>
+<td><code>entity_not_found</code></td>
+<td>The campaign <code>campaign_id</code> does not exist</td>
+</tr>
+<tr>
+<td>Campaign is inactive</td>
+<td>-32602</td>
+<td><code>campaign_is_inactive</code></td>
+<td>The campaign is not in the status <code>planned</code>, <code>in_process</code> or <code>paused</code>; <code>detailed_message</code> names its status</td>
+</tr>
+<tr>
+<td>Maximum length limit reached: 50000</td>
+<td>-32602</td>
+<td><code>max_invalid_length</code></td>
+<td>The request has more than 50 000 numbers; <code>value</code> is the number of numbers passed</td>
+</tr>
+<tr>
+<td>Invalid parameter value</td>
+<td>-32602</td>
+<td><code>invalid_parameter_value</code></td>
+<td>Field <code>campaign_id</code>: the campaign is not an outbound calling campaign. Field <code>phone_numbers</code>: an element is not an object with the string field <code>numa</code> (<code>value</code> is that element), or <code>value</code> lists the numbers that failed the check with <code>validation_error</code> and <code>validation_message</code> (a duplicate in the request, an empty or incorrect number, a number of an employee, a number in the exclusion list)</td>
+</tr>
+</tbody>
+</table>
+<p>See also the section <a href="../..#_changeErrors">"List of errors for methods with the verb create"</a></p>
                 
                   
                 
