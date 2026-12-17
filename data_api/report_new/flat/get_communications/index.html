@@ -653,7 +653,7 @@ Retrieves communications from the past 366 days.
             <td>enum</td>
             <td>yes</td>
             <td></td>
-            <td>User report type. To get a list of user reports, you must use the "<a href="../../common/get_reports_list"><code>get.reports_list</code></a>"</td>
+            <td>User report type. To get a list of user reports, you must use the "<a href="../../common/get_reports_list"><code>get.reports_list</code></a>"<blockquote>A report type without columns, <code>call_tracking_monitoring</code>, is not exported by this method: the method returns the error <code>invalid_parameter_value</code> for the parameter <code>report_type</code></blockquote></td>
         </tr>
     <tr>
       <td><code>date_from</code></td>
