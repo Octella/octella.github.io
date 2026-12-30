@@ -1280,6 +1280,12 @@ This can be done in your client area "Administrator" -&gt; "Account" -&gt; "Secu
 <td><blockquote>If an error occurs, you should contact technical support and provide the request that caused the error, as well as the time of the request.</blockquote></td>
 </tr>
 <tr>
+<td>The telephony platform is temporarily unavailable, please try again later</td>
+<td>-32603</td>
+<td><code>platform_unavailable</code></td>
+<td>The telephony platform is temporarily unavailable. The command has not been sent: methods to make calls have not started a call, and methods for call management have not passed the command to the current call. You can repeat the request after a pause. The error is returned by all methods to make calls and methods for call management, except <code>block.contact</code>, <code>list.talk_options</code> and <code>list.calls</code></td>
+</tr>
+<tr>
 <td>Data supplied is of wrong type</td>
 <td>-32602</td>
 <td><code>data_type_error</code></td>
